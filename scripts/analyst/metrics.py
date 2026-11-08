@@ -174,25 +174,28 @@ def analyze_files(
 
 def build_feedback(result: dict[str, Any], top_k: int = 3) -> dict[str, Any]:
     agent = result["agents"][result["target_agent"]]
-    ranked = sorted(
-        agent["type_summary"].items(),
-        key=lambda kv: kv[1]["mean_delta"],
-        reverse=True,
-    )
-
+    ranked = sorted(agent["type_summary"].items(), key=lambda kv: kv[1]["mean_delta"], reverse=True)
+    wc = agent["worst_case"]
+    
     return {
-        "target_agent": result["target_agent"],
-        "worst_case": agent["worst_case"],
-        "top_mutation_types": [
+        "target_agent (целевой агент)": result["target_agent"],
+        "worst_case (худший случай)": {
+            "mutation_type (тип мутации)": wc["mutation_type"],
+            "intensity (интенсивность)": wc["intensity"],
+            "n (количество тестов)": wc["n"],
+            "accuracy (точность)": round(wc["accuracy"], 3),
+            "delta (падение)": round(wc["delta"], 3),
+            "ci (доверительный интервал)": [round(wc["ci_low"], 3), round(wc["ci_high"], 3)],
+            "avg_steps (среднее шагов)": round(wc["avg_steps"], 2),
+            "avg_cost_usd (средняя стоимость)": round(wc["avg_cost_usd"], 4),
+        },
+        "top_mutation_types (топ типов мутаций)": [
             {
-                "mutation_type": mutation_type,
-                "mean_delta": float(info["mean_delta"]),
-                "n_combos": int(info["n_combos"]),
+                "mutation_type (тип мутации)": k,
+                "mean_delta (среднее падение)": round(float(v["mean_delta"]), 3),
+                "n_combos (количество комбинаций)": int(v["n_combos"])
             }
-            for mutation_type, info in ranked[:top_k]
+            for k, v in ranked[:top_k]
         ],
-        "action": (
-            "Увеличить число мутаций этих типов и проверить интенсивности "
-            "с максимальным delta. Передать результат Мутатору."
-        ),
+        "action (рекомендация)": "Увеличить число мутаций этих типов и проверить интенсивности с максимальным падением. Передать результат Мутатору."
     }
