@@ -6,11 +6,26 @@ import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from llm_judge import check_equivalence_llm
 
-# Пути к файлам (замените, если Мутатор назвал файл иначе)
-INPUT_FILE = "data/calibration/manual_mutations.jsonl"  # Файл от Мутатора
+# Пути к файлам (проверьте, что они совпадают с вашими)
+INPUT_FILE = "data/mutated/mutations.jsonl"  # Файл от Мутатора
+DATASET_FILE = "data/clean/v0.1_enriched.jsonl" # Ваш чистый датасет (для поиска original)
 OUTPUT_FILE = "data/calibration/curator_verdicts.jsonl"  # Куда сохраним вердикты
 
 def main():
+    # 1. Загружаем чистый датасет в память для быстрого поиска
+    if not os.path.exists(DATASET_FILE):
+        print(f"Ошибка: Файл {DATASET_FILE} не найден.")
+        return
+        
+    print("Загружаю чистый датасет для поиска оригиналов...")
+    clean_tasks = {}
+    with open(DATASET_FILE, "r", encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                task = json.loads(line)
+                # Предполагаем, что в датасете поле с текстом называется "input"
+                clean_tasks[task["task_id"]] = task["input"]
+
     if not os.path.exists(INPUT_FILE):
         print(f"Ошибка: Файл {INPUT_FILE} не найден. Убедитесь, что Мутатор запушил его в Git.")
         return
@@ -28,17 +43,17 @@ def main():
             
         m = json.loads(line)
         
-        # Извлекаем данные из формата Мутатора
+        # 2. Извлекаем данные из формата Мутатора
+        mutation_id = m.get("mutation_id", f"unknown_{i}")
         task_id = m.get("task_id", f"unknown_{i}")
-        original = m.get("original", "")
-        mutated = m.get("mutated", "")
+        mutated = m.get("mutated_input", "") # ТУТ БЫЛО "mutated"
         mutation_type = m.get("mutation_type", "unknown")
         
-        # Генерируем mutation_id, так как Мутатор его не прислал
-        mutation_id = f"{task_id}_m{i:03d}"
+        # 3. Ищем оригинальный текст по task_id
+        original = clean_tasks.get(task_id, "")
         
         if not original or not mutated:
-            print(f"[{mutation_id}] ПРОПУСК: пустой original или mutated.")
+            print(f"[{mutation_id}] ПРОПУСК: пустой original или mutated (task_id={task_id}).")
             continue
 
         print(f"[{i+1}/{len(lines)}] Проверяю {mutation_id} ({mutation_type})...")
