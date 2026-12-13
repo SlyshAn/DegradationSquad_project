@@ -3,7 +3,7 @@ from langchain_gigachat.chat_models import GigaChat
 from langchain_core.messages import SystemMessage, HumanMessage
 import json
 
-# Инициализируем GigaChat для Аналитика
+# Подключаем Gigachat
 llm = GigaChat(
     credentials=os.environ.get("GIGACHAT_CREDENTIALS"),
     verify_ssl_certs=False,
