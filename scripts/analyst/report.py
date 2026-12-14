@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .metrics import label_intensity, label_mutation_type
 
 def _fmt(value: float | None, digits: int = 3) -> str:
     if value is None:
