@@ -3,6 +3,7 @@ import matplotlib
 matplotlib.use('Agg')  # Режим без отображения окна (для GitHub Actions)
 import matplotlib.pyplot as plt
 from pathlib import Path
+from .metrics import label_mutation_type
 
 def generate_delta_plot(result: dict, out_dir: str = "reports/figures"):
     """Строит график падения точности (delta) по типам мутаций."""
@@ -15,7 +16,7 @@ def generate_delta_plot(result: dict, out_dir: str = "reports/figures"):
     # Сортируем типы мутаций по убыванию delta (сначала самые опасные)
     sorted_types = sorted(type_summary.items(), key=lambda x: x[1]["mean_delta"], reverse=True)
     
-    labels = [k for k, v in sorted_types]
+    labels = [f"{k}\n({label_mutation_type(k)})" for k, v in sorted_types]
     deltas = [v["mean_delta"] for k, v in sorted_types]
     
     plt.figure(figsize=(10, 6))
