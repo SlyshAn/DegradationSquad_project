@@ -87,9 +87,10 @@ def search_wikipedia(query: str) -> str:
             title = hit["title"]
             snippet = re.sub(r"<[^>]+>", "", hit.get("snippet", ""))
             summary_url = (
-                f"{wiki_api}?action=query&prop=extracts"
+                "https://" + "en.wikipedia.org/w/api.php?action=query&prop=extracts"
                 f"&exintro=1&explaintext=1&exsentences=4&titles={urllib.parse.quote(title)}&format=json"
             )
+
             try:
                 s_req = urllib.request.Request(summary_url, headers=headers)
                 with urllib.request.urlopen(s_req, timeout=15) as s_resp:
