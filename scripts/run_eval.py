@@ -70,9 +70,10 @@ def search_wikipedia(query: str) -> str:
     try:
         q_encoded = urllib.parse.quote(query.strip())
         search_url = (
-            f"{wiki_api}?action=query&list=search"
+            "https://" + "en.wikipedia.org/w/api.php?action=query&list=search"
             f"&srsearch={q_encoded}&srlimit=3&format=json&utf8=1"
         )
+
         req = urllib.request.Request(search_url, headers=headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
