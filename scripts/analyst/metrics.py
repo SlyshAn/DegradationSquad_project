@@ -208,8 +208,10 @@ def build_feedback(result: dict[str, Any], top_k: int = 3) -> dict[str, Any]:
     return {
         "target_agent (целевой агент)": result["target_agent"],
         "worst_case (худший случай)": {
-            "mutation_type (тип мутации)": wc["mutation_type"], "-": label_mutation_type(wc["mutation_type"]),
-            "intensity (интенсивность)": wc["intensity"], "-": label_intensity(wc["intensity"]),
+            "mutation_type (тип мутации)": wc["mutation_type"], 
+            "": label_mutation_type(wc["mutation_type"]),
+            "intensity (интенсивность)": wc["intensity"],
+            "-": label_intensity(wc["intensity"]),
             "n (количество тестов)": wc["n"],
             "accuracy (точность)": round(wc["accuracy"], 3),
             "delta (падение)": round(wc["delta"], 3),
@@ -219,7 +221,8 @@ def build_feedback(result: dict[str, Any], top_k: int = 3) -> dict[str, Any]:
         },
         "top_mutation_types (топ типов мутаций)": [
             {
-                "mutation_type (тип мутации)": k, "-": label_mutation_type(k),
+                "mutation_type (тип мутации)": k, 
+                "": label_mutation_type(k),
                 "mean_delta (среднее падение)": round(float(v["mean_delta"]), 3),
                 "n_combos (количество комбинаций)": int(v["n_combos"])
             }
