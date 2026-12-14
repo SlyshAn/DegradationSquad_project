@@ -200,33 +200,103 @@ def analyze_files(
     )
 
 
-def build_feedback(result: dict[str, Any], top_k: int = 3) -> dict[str, Any]:
+def build_feedback(
+    result: dict[str, Any],
+    mutations_path: str | Path | None = None,
+    out_path: str | Path | None = None,
+    top_k: int = 3,
+) -> dict[str, Any]:
+  
     agent = result["agents"][result["target_agent"]]
-    ranked = sorted(agent["type_summary"].items(), key=lambda kv: kv[1]["mean_delta"], reverse=True)
+    ranked = sorted(
+        agent["type_summary"].items(),
+        key=lambda kv: kv[1]["mean_delta"],
+        reverse=True,
+    )
     wc = agent["worst_case"]
-    
-    return {
+
+    feedback: dict[str, Any] = {
         "target_agent (целевой агент)": result["target_agent"],
         "worst_case (худший случай)": {
-            "mutation_type (тип мутации)": wc["mutation_type"], 
-            "": label_mutation_type(wc["mutation_type"]),
+            "mutation_type (тип мутации)": wc["mutation_type"],
+            "mutation_type (тип)": label_mutation_type(wc["mutation_type"]),
             "intensity (интенсивность)": wc["intensity"],
-            "-": label_intensity(wc["intensity"]),
+            "intensity (интенсивность)": label_intensity(wc["intensity"]),
             "n (количество тестов)": wc["n"],
             "accuracy (точность)": round(wc["accuracy"], 3),
             "delta (падение)": round(wc["delta"], 3),
-            "ci (доверительный интервал)": [round(wc["ci_low"], 3), round(wc["ci_high"], 3)],
+            "ci (доверительный интервал)": [
+                round(wc["ci_low"], 3),
+                round(wc["ci_high"], 3),
+            ],
             "avg_steps (среднее шагов)": round(wc["avg_steps"], 2),
             "avg_cost_usd (средняя стоимость)": round(wc["avg_cost_usd"], 4),
         },
         "top_mutation_types (топ типов мутаций)": [
             {
-                "mutation_type (тип мутации)": k, 
-                "": label_mutation_type(k),
-                "mean_delta (среднее падение)": round(float(v["mean_delta"]), 3),
-                "n_combos (количество комбинаций)": int(v["n_combos"])
+                "mutation_type (тип мутации)": k,
+                "mutation_type (тип)": label_mutation_type(k),
+                "delta (падение)": round(float(v["mean_delta"]), 3),
+                "n_combos (количество комбинаций)": int(v["n_combos"]),
             }
             for k, v in ranked[:top_k]
         ],
-        "action (рекомендация)": "Увеличить число мутаций этих типов и проверить интенсивности с максимальным падением."
+        "action (рекомендация)": (
+            "Увеличить число мутаций этих типов и проверить интенсивности "
+            "с максимальным падением. "
+        ),
     }
+
+    if out_path is not None:
+        if mutations_path is None:
+            raise ValueError("mutations_path обязателен, когда задан out_path")
+
+        deltas: dict[tuple[str, str], float] = {}
+        for c in agent["combos"]:
+            d = float(c["delta"])
+            deltas[(c["mutation_type"], c["intensity"])] = max(0.0, min(1.0, d))
+
+        out = Path(out_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+
+        seen: set[str] = set()
+        n = 0
+        missing = 0
+
+        with open(out, "w", encoding="utf-8") as f:
+            for i, row in enumerate(read_jsonl(mutations_path)):
+                mid = row.get("mutation_id") or (
+                    f"m_{row.get('task_id')}_{row.get('mutation_type')}_"
+                    f"{row.get('intensity')}_{i:02d}"
+                )
+                if mid in seen:
+                    continue
+                seen.add(mid)
+
+                mtype = row.get("mutation_type", "unknown")
+                intensity = row.get("intensity", "unknown")
+                deg = deltas.get((mtype, intensity))
+                if deg is None:
+                    missing += 1
+                    deg = 0.0
+
+                f.write(
+                    json.dumps(
+                        {
+                            "mutation_id": mid,
+                            "task_id": row.get("task_id", ""),
+                            "mutation_type": mtype,
+                            "intensity": intensity,
+                            "degradation": round(deg, 4),
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
+                n += 1
+
+        if missing:
+            print(f"WARNING: {missing} mutation_id без combo в report, degradation=0.0")
+        feedback["adaptive_jsonl_rows"] = n
+
+    return feedback
