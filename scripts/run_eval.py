@@ -63,12 +63,16 @@ def calculate_expression(expression: str) -> str:
 @tool
 def search_wikipedia(query: str) -> str:
     """Search English Wikipedia for factual information about people, places, movies, bands, events, or concepts."""
+    headers = {"User-Agent": "DegradationSquadEval/1.0 (student research project)"}
+    try:
+        q_encoded = urllib.parse.quote(query.strip())
         domain = "en" + "." + "wikipedia" + "." + "org"
         base_api = "https://" + domain + "/w/api.php"
         search_url = (
             base_api + "?action=query&list=search"
             f"&srsearch={q_encoded}&srlimit=3&format=json&utf8=1"
         )
+
 
 
         req = urllib.request.Request(search_url, headers=headers)
