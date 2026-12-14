@@ -60,8 +60,6 @@ def calculate_expression(expression: str) -> str:
     except Exception as e:
         return f"Calculation error: {e}"
 
-
-@tool
 @tool
 def search_wikipedia(query: str) -> str:
     """Search English Wikipedia for factual information about people, places, movies, bands, events, or concepts."""
