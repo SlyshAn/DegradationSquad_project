@@ -9,12 +9,13 @@ import numpy as np
 import pandas as pd
 
 from .schemas import RunLog
+
 MUTATION_TYPE_LABELS: dict[str, str] = {
     "paraphrase": "перефраз",
-    "typo": "опечатка",
+    "typo": "опечатки",
     "mixed_lang": "смешанный язык",
-    "redundancy": "повтор слова",
-    "missing_condition": "пропуск",
+    "redundancy": "избыточность",
+    "missing_condition": "пропуск условия",
     "contradiction": "противоречие",
     "reorder": "перестановка",
     "clean": "чистый ввод",
@@ -36,6 +37,7 @@ def label_mutation_type(value: str) -> str:
 
 def label_intensity(value: str) -> str:
     return INTENSITY_LABELS.get(value, value)
+    
 DEFAULT_TYPES = [
     "paraphrase",
     "typo",
