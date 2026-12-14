@@ -16,9 +16,9 @@ class AnalystState(TypedDict, total=False):
     weights_path: str | None
     expert_worst_case_path: str | None
 
-    result: dict
-    feedback: dict
-    report_md: str
+    result: dict   # результат расчёта метрик
+    feedback: dict # фитбек мутатору
+    report_md: str # Markdown отчёт
 
 
 def compute_node(state: AnalystState):
