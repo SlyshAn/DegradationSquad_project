@@ -45,10 +45,14 @@ def render_markdown(result: dict[str, Any]) -> str:
 
     for combo in agent["combos"]:
         ci = f"{_fmt(combo['ci_low'])}, {_fmt(combo['ci_high'])}"
+        mt = combo["mutation_type"]
+        inten = combo["intensity"]
         lines.append(
-            "| {mutation_type} | {intensity} | {n} | {accuracy} | {delta} | {ci} | {steps} | {cost} |".format(
-                mutation_type=combo["mutation_type"],
-                intensity=combo["intensity"],
+            "| {mt} ({mt_ru}) | {inten} ({int_ru}) | {n} | {accuracy} | {delta} | {ci} | {steps} | {cost} |".format(
+                mt=mt,
+                mt_ru=label_mutation_type(mt),
+                inten=inten,
+                int_ru=label_intensity(inten),
                 n=combo["n"],
                 accuracy=_fmt(combo["accuracy"]),
                 delta=_fmt(combo["delta"]),
@@ -57,6 +61,7 @@ def render_markdown(result: dict[str, Any]) -> str:
                 cost=_fmt(combo["avg_cost_usd"], 4),
             )
         )
+
         
 
     lines += [
