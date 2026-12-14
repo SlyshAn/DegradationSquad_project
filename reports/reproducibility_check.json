@@ -1,0 +1,9 @@
+{
+  "n_samples": 10,
+  "run1_accuracy": 0.1,
+  "run2_accuracy": 0.3,
+  "acc_diff_abs": 0.2,
+  "run1_avg_cost_usd": 0.000149,
+  "run2_avg_cost_usd": 0.000132,
+  "cost_diff_pct": 11.42
+}
