@@ -17,7 +17,7 @@ def render_markdown(result: dict[str, Any]) -> str:
     worst = agent["worst_case"]
 
     lines = [
-        "# Профиль устойчивости (Robustness Profile)",
+        "# Профиль устойчивости",
         "",
         f"- **Целевой агент:** `{agent_name}`",
         f"- **Базовая точность (Baseline Accuracy):** {_fmt(agent['baseline_accuracy'])}",
@@ -27,7 +27,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"- **Покрытие (Coverage):** {agent['coverage']:.1%}",
         "  *(Доля проверенных комбинаций из 21 возможной: 7 типов шума × 3 уровня интенсивности).*",
         "",
-        "## Худший случай (Worst-case)",
+        "## Худший случай",
         "",
         "Самый плохой тип шума. На ней агент показывает наибольшее падение качества.",
         "",
