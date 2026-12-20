@@ -43,7 +43,12 @@ def main() -> None:
         mutated_df = df[df["mutation_type"] != "clean"]
 
     result = analyze_frames(baseline_df, mutated_df, target_agent=args.target_agent)
-    feedback = build_feedback(result)
+    feedback = build_feedback(
+    result,
+    mutations_path=args.mutations,
+    out_path=args.feedback_json,
+    top_k=3,
+    )
     report_md = render_markdown(result)
 
     # Делаем красивый словарь для metrics.json с переводами
