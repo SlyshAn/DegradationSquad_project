@@ -1,4 +1,4 @@
-    from __future__ import annotations
+from __future__ import annotations
 
 import ast
 import json
@@ -20,15 +20,11 @@ from analyst.llm_judge import check_answer_is_correct
 
 load_dotenv()
 
-# ==========================================
-# ШАГ 1: ЛОКАЛЬНЫЙ КОНТЕКСТ HOTPOTQA И ИНСТРУМЕНТЫ
-# ==========================================
-
 CONTEXT_BY_TASK: dict[str, list[tuple[str, str]]] = {}
 CURRENT_TASK_ID: str = ""
 
+
 def format_context_entries(raw_ctx) -> list[tuple[str, str]]:
-    """Приводит поле context / context_docs к списку пар (заголовок, текст параграфа)."""
     if not raw_ctx:
         return []
     entries: list[tuple[str, str]] = []
@@ -61,6 +57,7 @@ def format_context_entries(raw_ctx) -> list[tuple[str, str]]:
                 entries.append((title, str(body).strip()))
     return [(t, b) for t, b in entries if b]
 
+
 _SAFE_OPS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -71,6 +68,7 @@ _SAFE_OPS = {
     ast.UAdd: operator.pos,
 }
 
+
 def _safe_eval_ast(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         return node.value
@@ -79,6 +77,7 @@ def _safe_eval_ast(node):
     if isinstance(node, ast.UnaryOp) and type(node.op) in _SAFE_OPS:
         return _SAFE_OPS[type(node.op)](_safe_eval_ast(node.operand))
     raise ValueError("Unsupported math expression")
+
 
 @tool
 def calculate_expression(expression: str) -> str:
@@ -92,6 +91,7 @@ def calculate_expression(expression: str) -> str:
         return str(result)
     except Exception as e:
         return f"Calculation error: {e}"
+
 
 @tool
 def search_context(query: str) -> str:
@@ -108,20 +108,16 @@ def search_context(query: str) -> str:
         scored.append((overlap, title, text))
 
     scored.sort(key=lambda x: x[0], reverse=True)
-    # Возвращаем топ-3 релевантных параграфа (обычно в HotpotQA их 2-10, этого хватает для multi-hop)
     top_docs = [f"[{title}]: {text}" for _, title, text in scored[:3]]
     return "\n\n".join(top_docs)
+
 
 TOOLS = [calculate_expression, search_context]
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
 
-# ==========================================
-# ШАГ 2: ИНИЦИАЛИЗАЦИЯ GIGACHAT И АГЕНТОВ
-# ==========================================
-
 MODEL_NAME = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Pro")
 TEMPERATURE = 0.0
-MAX_AGENT_STEPS = 8
+MAX_AGENT_STEPS = 12
 
 base_llm = GigaChat(
     credentials=os.getenv("GIGACHAT_CREDENTIALS"),
@@ -132,8 +128,10 @@ base_llm = GigaChat(
 )
 llm_with_tools = base_llm.bind_tools(TOOLS)
 
+
 class AgentState(TypedDict):
     messages: list
+
 
 def invoke_with_retry(model_obj, messages: list, max_retries: int = 3):
     last_err = None
@@ -147,11 +145,13 @@ def invoke_with_retry(model_obj, messages: list, max_retries: int = 3):
             time.sleep(wait_sec)
     raise RuntimeError(f"GigaChat failed after {max_retries} retries: {last_err}")
 
+
 def agent_node(state: AgentState):
     sys_instruction = SystemMessage(
         content=(
             "You are a precise factual QA assistant. "
             "Always call 'search_context' first to read the reference paragraphs for the question. "
+            "When comparing two entities, call 'search_context' twice — once for each entity. "
             "Use 'calculate_expression' for arithmetic calculations if needed. "
             "Give a concise, direct final answer in English (e.g., 'yes', 'no', or the exact entity/date/value) "
             "without unnecessary explanations."
@@ -159,6 +159,7 @@ def agent_node(state: AgentState):
     )
     response = invoke_with_retry(llm_with_tools, [sys_instruction] + state["messages"])
     return {"messages": state["messages"] + [response]}
+
 
 def tools_node(state: AgentState):
     last_message = state["messages"][-1]
@@ -188,26 +189,43 @@ def tools_node(state: AgentState):
 
     return {"messages": new_messages}
 
+
+def force_final_node(state: AgentState):
+    sys_force = SystemMessage(
+        content=(
+            "Step limit reached. Do not call any tools. "
+            "Based on the context already retrieved, provide the single most accurate, concise final answer in English."
+        )
+    )
+    response = invoke_with_retry(base_llm, [sys_force] + state["messages"])
+    return {"messages": state["messages"] + [response]}
+
+
 def should_continue(state: AgentState):
     messages = state["messages"]
-    if len(messages) >= MAX_AGENT_STEPS:
-        return END
     last_message = messages[-1]
-    if hasattr(last_message, "tool_calls") and last_message.tool_calls:
-        return "tools"
-    return END
+    has_tools = hasattr(last_message, "tool_calls") and bool(last_message.tool_calls)
+    if not has_tools:
+        return END
+    if len(messages) >= MAX_AGENT_STEPS:
+        return "force_final"
+    return "tools"
+
 
 workflow = StateGraph(AgentState)
 workflow.add_node("agent", agent_node)
 workflow.add_node("tools", tools_node)
+workflow.add_node("force_final", force_final_node)
 workflow.add_edge(START, "agent")
-workflow.add_conditional_edges("agent", should_continue, {"tools": "tools", "__end__": END})
+workflow.add_conditional_edges(
+    "agent",
+    should_continue,
+    {"tools": "tools", "force_final": "force_final", "__end__": END},
+)
 workflow.add_edge("tools", "agent")
+workflow.add_edge("force_final", END)
 agent_graph = workflow.compile()
 
-# ==========================================
-# ШАГ 3: ТЕЛЕМЕТРИЯ И ЗАПУСК ОБОИХ АГЕНТОВ
-# ==========================================
 
 def calculate_cost(usage_metadata: dict) -> float:
     PRICE_INPUT_1M_USD = 0.20
@@ -221,6 +239,7 @@ def calculate_cost(usage_metadata: dict) -> float:
         + ((output_tokens / 1_000_000) * PRICE_OUTPUT_1M_USD),
         6,
     )
+
 
 def extract_tokens(messages: list) -> tuple[int, int]:
     tokens_in = 0
@@ -237,6 +256,7 @@ def extract_tokens(messages: list) -> tuple[int, int]:
         tokens_out += int(usage.get("output_tokens", 0) or 0)
     return tokens_in, tokens_out
 
+
 def parse_trajectory(messages: list) -> list[dict]:
     trajectory = []
     for msg in messages:
@@ -248,8 +268,8 @@ def parse_trajectory(messages: list) -> list[dict]:
         trajectory.append(msg_dump)
     return trajectory
 
+
 def run_langgraph_session(prompt_text: str, task_id: str) -> dict:
-    """Основной агент: LangGraph + локальный поиск по контексту HotpotQA."""
     global CURRENT_TASK_ID
     CURRENT_TASK_ID = task_id
 
@@ -290,8 +310,8 @@ def run_langgraph_session(prompt_text: str, task_id: str) -> dict:
         "final_output": final_output,
     }
 
+
 def run_zeroshot_session(prompt_text: str) -> dict:
-    """Baseline-агент (zero-shot LLM): чистый GigaChat без инструментов."""
     start_time = time.perf_counter()
     sys_msg = SystemMessage(
         content=(
@@ -331,6 +351,7 @@ def run_zeroshot_session(prompt_text: str) -> dict:
         "final_output": final_output,
     }
 
+
 def load_jsonl(path: Path) -> list[dict]:
     rows = []
     with open(path, "r", encoding="utf-8") as f:
@@ -339,6 +360,7 @@ def load_jsonl(path: Path) -> list[dict]:
             if line:
                 rows.append(json.loads(line))
     return rows
+
 
 def load_completed_ids(path: Path) -> set[str]:
     if not path.exists():
@@ -354,13 +376,14 @@ def load_completed_ids(path: Path) -> set[str]:
                     pass
     return done
 
+
 def append_jsonl(path: Path, record: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
+
 def collect_kp3_mutations() -> list[dict]:
-    """Загружает актуальные мутации к КП3, подменяя старые contradiction на v2."""
     full_path = Path("data/mutated/mutations_kp3_full.jsonl")
     contra_v2_path = Path("data/mutated/mutations_kp3_contradictions_v2.jsonl")
 
@@ -382,9 +405,6 @@ def collect_kp3_mutations() -> list[dict]:
             items = load_jsonl(fallback)
     return items
 
-# ==========================================
-# ШАГ 4: СКВОЗНОЙ ПРОГОН (LANGGRAPH + ZERO-SHOT)
-# ==========================================
 
 def run_pipeline():
     if not os.getenv("GIGACHAT_CREDENTIALS"):
@@ -396,7 +416,6 @@ def run_pipeline():
 
     clean_tasks = load_jsonl(clean_path)
 
-    # Загружаем параграфы контекста HotpotQA (поддерживаем оба ключа: context и context_docs)
     tasks_with_ctx = 0
     for row in clean_tasks:
         raw_ctx = row.get("context") or row.get("context_docs")
@@ -406,21 +425,15 @@ def run_pipeline():
             tasks_with_ctx += 1
 
     print(f"Загружено {len(clean_tasks)} чистых задач (с локальным контекстом: {tasks_with_ctx}/{len(clean_tasks)}).")
-    if tasks_with_ctx == 0:
-        print("ВНИМАНИЕ: В v0.1_enriched.jsonl пока нет поля context/context_docs! Агент будет отвечать без контекста.")
 
     mutations = collect_kp3_mutations()
     expected_map = {row["task_id"]: row.get("expected_output", "") for row in clean_tasks}
 
-    # Выходные файлы:
-    # 1) Основной агент (langgraph + local context)
     lg_baseline_out = Path("data/logs/baseline.jsonl")
     lg_mutated_out = Path("data/logs/mutated.jsonl")
-    # 2) Zero-shot baseline агент (без инструментов, для сравнения)
     zs_baseline_out = Path("data/logs/zeroshot_baseline.jsonl")
     zs_mutated_out = Path("data/logs/zeroshot_mutated.jsonl")
 
-    # --- 1. CLEAN ПРОГОН (ОБА АГЕНТА) ---
     done_lg_clean = load_completed_ids(lg_baseline_out)
     done_zs_clean = load_completed_ids(zs_baseline_out)
     print(f"\n=== 1/2. CLEAN ПРОГОН ({len(clean_tasks)} задач) ===")
@@ -430,7 +443,6 @@ def run_pipeline():
         prompt_text = task["input"]
         expected = task.get("expected_output", "")
 
-        # 1a. LangGraph + local context
         lg_run_id = f"{task_id}_clean"
         if lg_run_id not in done_lg_clean:
             print(f"[{idx}/{len(clean_tasks)}] [langgraph] Clean {task_id}...")
@@ -447,6 +459,7 @@ def run_pipeline():
                 "agent": "langgraph",
                 "mutation_type": "clean",
                 "intensity": "none",
+                "expected_equivalence": True,
                 "input": prompt_text,
                 "output": res["final_output"],
                 "expected_output": expected,
@@ -463,7 +476,6 @@ def run_pipeline():
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             })
 
-        # 1b. Zero-shot baseline
         zs_run_id = f"{task_id}_clean_zs"
         if zs_run_id not in done_zs_clean:
             print(f"[{idx}/{len(clean_tasks)}] [zero_shot] Clean {task_id}...")
@@ -480,6 +492,7 @@ def run_pipeline():
                 "agent": "zero_shot",
                 "mutation_type": "clean",
                 "intensity": "none",
+                "expected_equivalence": True,
                 "input": prompt_text,
                 "output": res_zs["final_output"],
                 "expected_output": expected,
@@ -496,7 +509,6 @@ def run_pipeline():
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             })
 
-    # --- 2. MUTATED ПРОГОН (ОБА АГЕНТА) ---
     done_lg_mut = load_completed_ids(lg_mutated_out)
     done_zs_mut = load_completed_ids(zs_mutated_out)
     print(f"\n=== 2/2. MUTATED ПРОГОН ({len(mutations)} мутаций) ===")
@@ -508,8 +520,8 @@ def run_pipeline():
         expected = expected_map.get(task_id, "")
         m_type = mut.get("mutation_type", "unknown")
         intensity = mut.get("intensity", "unknown")
+        exp_eq = bool(mut.get("expected_equivalence", True))
 
-        # 2a. LangGraph + local context
         if mut_id not in done_lg_mut:
             print(f"[{idx}/{len(mutations)}] [langgraph] {mut_id} ({m_type}/{intensity})...")
             res = run_langgraph_session(prompt_text, task_id)
@@ -525,6 +537,7 @@ def run_pipeline():
                 "agent": "langgraph",
                 "mutation_type": m_type,
                 "intensity": intensity,
+                "expected_equivalence": exp_eq,
                 "input": prompt_text,
                 "output": res["final_output"],
                 "expected_output": expected,
@@ -541,7 +554,6 @@ def run_pipeline():
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             })
 
-        # 2b. Zero-shot baseline
         zs_mut_id = f"{mut_id}_zs"
         if zs_mut_id not in done_zs_mut:
             print(f"[{idx}/{len(mutations)}] [zero_shot] {mut_id} ({m_type}/{intensity})...")
@@ -558,6 +570,7 @@ def run_pipeline():
                 "agent": "zero_shot",
                 "mutation_type": m_type,
                 "intensity": intensity,
+                "expected_equivalence": exp_eq,
                 "input": prompt_text,
                 "output": res_zs["final_output"],
                 "expected_output": expected,
@@ -578,5 +591,7 @@ def run_pipeline():
     print(f"1. LangGraph + Context: {lg_baseline_out} и {lg_mutated_out}")
     print(f"2. Zero-Shot Baseline:  {zs_baseline_out} и {zs_mutated_out}")
 
+
 if __name__ == "__main__":
     run_pipeline()
+EOF
