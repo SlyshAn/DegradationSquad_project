@@ -55,7 +55,7 @@ class RunLog(BaseModel):
 
     tokens_in: int = Field(0, description="Входные токены")
     tokens_out: int = Field(0, description="Выходные токены")
-    cost_usd: float = Field(0.0, description="Стоимость прогона")
+    cost: float = Field(0.0, description="Стоимость прогона")
     latency_ms: int = Field(0, description="Задержка, мс")
 
     model_version: str = Field("", description="Версия модели")
