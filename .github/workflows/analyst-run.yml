@@ -25,10 +25,9 @@ jobs:
           GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
         run: |
           python scripts/run_analysis.py \
-            --format robustness_report \
-            --report data/robustness_report.json \
-            --enriched data/clean/v0.1_enriched.jsonl \
-            --mutations data/calibration/manual_mutations.jsonl \
+            --format runlog_jsonl \
+            --baseline data/logs/baseline.jsonl \
+            --logs data/logs/mutated.jsonl \
             --target-agent "${{ github.event.inputs.target_agent }}" \
             --out reports/robustness_profile.md \
             --metrics-json reports/metrics.json \
