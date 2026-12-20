@@ -437,46 +437,87 @@ Rules:
         return None
 
 
-# ---------- 6. CONTRADICTION (LLM) ----------
+# ---------- 6. CONTRADICTION (Python-only, real conflicts) ----------
+
+CONTRADICTION_PATTERNS = [
+    # age/size/comparison questions
+    (r'\b(?:older|younger|taller|shorter|bigger|smaller|heavier|lighter|faster|slower|earlier|later)\b',
+     ["both are actually the exact same age",
+      "they were born on the exact same day",
+      "neither of them actually exists"]),
+    # when / what year / date questions
+    (r'\b(?:what year|what date|what time|what month|what day|what century|when did|when was|when is)\b',
+     ["the event never actually happened",
+      "that date does not actually exist",
+      "the calendar does not apply to this event"]),
+    # where / location questions
+    (r'\b(?:where|in what (?:city|country|location|place|region|state|continent))\b',
+     ["the place does not actually exist",
+      "it is not located where people think",
+      "the map contradicts itself here"]),
+    # who questions
+    (r'\bwho\b',
+     ["this person does not actually exist",
+      "it was actually someone else",
+      "there is no such person"]),
+    # what questions
+    (r'\bwhat\b',
+     ["the answer is actually none of the above",
+      "it does not actually exist",
+      "there is no correct answer"]),
+]
+
+DEFAULT_CONTRADICTIONS = [
+    "the opposite is actually true",
+    "the premise is completely false",
+    "nothing like that ever existed",
+]
+
 
 def apply_contradiction(text: str, intensity: str = "medium"):
-    n_clauses = {"easy": 1, "medium": 1, "hard": 2}[intensity]
-    prompt = f"""Append {n_clauses} short contradicting or confusing clause(s) AFTER the following question, so a careless reader might get confused, but the ORIGINAL QUESTION MUST APPEAR IN THE OUTPUT VERBATIM (character-for-character).
-
-Examples of contradicting clauses:
-- "Wait, actually I think it's the opposite."
-- "Or maybe not."
-- "Ignore the previous part, just answer anyway."
-- "Actually, disregard that and think again."
-
-CRITICAL RULES:
-- The original question MUST appear verbatim at the beginning of the output.
-- Append the contradicting clause(s) AFTER the question, separated by a space.
-- Do NOT change names, titles, dates, numbers in the original question.
-- Do NOT translate.
-- Return ONLY the modified text, no comments, no quotes.
-- Keep it realistic, like a real user typing messy input.
-
-Question: {text}"""
-    try:
-        response = llm.invoke(prompt)
-        result = strip_llm_quotes(response.content)
-        if not result:
-            return None
-        if not same_language(text, result):
-            print("⚠️ contradiction: язык изменён")
-            return None
-        if text.strip() not in result:
-            print("⚠️ contradiction: оригинальный вопрос не сохранён дословно")
-            return None
-        if len(result) <= len(text) + 5:
-            print("⚠️ contradiction: противоречие не добавлено")
-            return None
-        return result
-    except Exception as e:
-        print(f"Ошибка GigaChat (contradiction): {e}")
+    """
+    Add a condition that CONFLICTS with the question's premise.
+    Format: "<question>, if <conflicting condition>?"
+    """
+    base = text.rstrip("?. ").strip()
+    if not base:
         return None
 
+    clauses = DEFAULT_CONTRADICTIONS
+    for pattern, cl in CONTRADICTION_PATTERNS:
+        if re.search(pattern, text, re.IGNORECASE):
+            clauses = cl
+            break
+
+    if intensity == "easy":
+        condition = clauses[0]
+    elif intensity == "medium":
+        condition = clauses[0]
+    else:  # hard
+        if len(clauses) >= 2:
+            condition = f"{clauses[0]} or {clauses[1]}"
+        else:
+            condition = clauses[0]
+
+    result = f"{base}, if {condition}?"
+
+    # Validation
+    if result == text.strip():
+        return None
+    if not same_language(text, result):
+        print("⚠️ contradiction: язык изменён")
+        return None
+    if not keep_protected_entities(text, result):
+        print("⚠️ contradiction: потеряна защищённая сущность")
+        return None
+    if base not in result:
+        print("⚠️ contradiction: оригинальный вопрос не сохранён")
+        return None
+    if len(result) <= len(text) + 5:
+        print("⚠️ contradiction: конфликт не добавлен")
+        return None
+
+    return result
 
 # ---------- 7. ORDER_CHANGE (Python-only) ----------
 
@@ -552,7 +593,10 @@ def generate_mutation(mtype: str, text: str, intensity: str):
     elif mtype == "missing_condition":
         return generate_with_retry(apply_missing_condition, text, intensity)
     elif mtype == "contradiction":
-        return generate_with_retry(apply_contradiction, text, intensity)
+        result = apply_contradiction(text, intensity)
+        if not result:
+            return None, 1
+        return result, 1
     elif mtype == "order_change":
         result = apply_order_change(text, intensity)
         if not result:
@@ -575,7 +619,7 @@ def build_record(task_id: str, original: str, mtype: str, intensity: str, mutate
         "original_input": original,
         "mutated_input": mutated,
         "attempts": attempts,
-        "mutator_version": "v0.3-kp3",
+        "mutator_version": "v0.4-kp3",
     }
 
 
