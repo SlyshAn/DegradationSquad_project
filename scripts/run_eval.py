@@ -228,17 +228,12 @@ agent_graph = workflow.compile()
 
 
 def calculate_cost(usage_metadata: dict) -> float:
-    PRICE_INPUT_1M_USD = 0.20
-    PRICE_OUTPUT_1M_USD = 0.20
     if not usage_metadata:
         return 0.0
     input_tokens = usage_metadata.get("input_tokens", 0) or 0
     output_tokens = usage_metadata.get("output_tokens", 0) or 0
-    return round(
-        ((input_tokens / 1_000_000) * PRICE_INPUT_1M_USD)
-        + ((output_tokens / 1_000_000) * PRICE_OUTPUT_1M_USD),
-        6,
-    )
+    return float(input_tokens + output_tokens)
+
 
 
 def extract_tokens(messages: list) -> tuple[int, int]:
