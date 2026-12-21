@@ -90,7 +90,7 @@ def adapt_robustness_report(
                 trajectory=trajectory,
                 tokens_in=tokens.get("input_tokens", 0),
                 tokens_out=tokens.get("output_tokens", 0),
-                cost_usd=row.get("cost_usd", 0.0),
+                cost=row.get("cost", 0.0),
                 latency_ms=row.get("latency_ms", 0),
             )
         )
