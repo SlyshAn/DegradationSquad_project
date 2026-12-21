@@ -13,7 +13,7 @@ from .schemas import RunLog
 MUTATION_TYPE_LABELS: dict[str, str] = {
     "paraphrase": "перефраз",
     "typo": "опечатки",
-    "mixed_languege": "смешанный язык",
+    "mixed_language": "смешанный язык",
     "redundancy": "избыточность",
     "missing_condition": "пропуск условия",
     "contradiction": "противоречие",
@@ -41,7 +41,7 @@ def label_intensity(value: str) -> str:
 DEFAULT_TYPES = [
     "paraphrase",
     "typo",
-    "mixed_languege",
+    "mixed_language",
     "redundancy",
     "missing_condition",
     "contradiction",
