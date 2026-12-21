@@ -59,7 +59,7 @@ def render_markdown(result: dict[str, Any]) -> str:
                 delta=_fmt(combo["delta"]),
                 ci=ci,
                 steps=_fmt(combo["avg_steps"], 2),
-                cost=_fmt(combo["avg_cost"], 6),
+                cost=_fmt(combo["avg_cost_usd"], 6),
             )
         )
 
