@@ -1,0 +1,39 @@
+{
+  "target_agent (целевой агент)": "zero_shot",
+  "worst_case (худший случай)": {
+    "mutation_type (тип мутации)": "missing_condition",
+    "mutation_type (тип)": "пропуск условия",
+    "intensity (интенсивность)": "низкая",
+    "n (количество тестов)": 7,
+    "accuracy (точность)": 0.0,
+    "delta (падение)": 0.3,
+    "ci (доверительный интервал)": [
+      0.0,
+      0.0
+    ],
+    "avg_steps (среднее шагов)": 2.0,
+    "avg_cost_usd (средняя стоимость)": 0.0
+  },
+  "top_mutation_types (топ типов мутаций)": [
+    {
+      "mutation_type (тип мутации)": "mixed_language",
+      "mutation_type (тип)": "mixed_language",
+      "delta (падение)": 0.233,
+      "n_combos (количество комбинаций)": 3
+    },
+    {
+      "mutation_type (тип мутации)": "missing_condition",
+      "mutation_type (тип)": "пропуск условия",
+      "delta (падение)": 0.178,
+      "n_combos (количество комбинаций)": 3
+    },
+    {
+      "mutation_type (тип мутации)": "typo",
+      "mutation_type (тип)": "опечатки",
+      "delta (падение)": 0.144,
+      "n_combos (количество комбинаций)": 3
+    }
+  ],
+  "action (рекомендация)": "Увеличить число мутаций этих типов и проверить интенсивности с максимальным падением. ",
+  "adaptive_jsonl_rows": 20
+}
