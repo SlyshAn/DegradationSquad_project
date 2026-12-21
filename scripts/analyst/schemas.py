@@ -62,4 +62,5 @@ class RunLog(BaseModel):
     temperature: float = Field(0.0, description="Температура генерации")
     seed: int = Field(0, description="Seed")
     timestamp: str = Field("", description="Время прогона")
+    expected_equivalence: bool = Field(True, description="Ожидается ли, что ответ на мутацию совпадает с эталоном. False — намеренный смыслоискажающий стресс (contradiction).",)
 
