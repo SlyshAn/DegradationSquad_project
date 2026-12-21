@@ -83,13 +83,26 @@ def analyze_frames(
     target_agent: str = "langgraph",
     type_weights: dict[str, float] | None = None,
     expert_worst_case: dict[str, Any] | None = None,
-) -> dict[str, Any]:
+    exclude_stress: bool = True,
+    solvable_only: bool = True,) -> dict[str, Any]:
     if baseline_df.empty:
         raise ValueError("baseline_df пуст")
     if mutated_df.empty:
         raise ValueError("mutated_df пуст")
 
+    # Совместимость со старыми логами и тестами без этих колонок
+    if "expected_equivalence" not in mutated_df.columns:
+        mutated_df = mutated_df.copy()
+        mutated_df["expected_equivalence"] = True
+
     baseline_acc = baseline_df.groupby("agent")["correct"].mean().to_dict()
+
+    # Решаемые задачи: task_id, где baseline correct=True (отдельно по агенту)
+    solvable_by_agent: dict[str, set[str]] = {}
+    if "task_id" in baseline_df.columns:
+        ok = baseline_df[baseline_df["correct"].astype(bool)]
+        solvable_by_agent = ok.groupby("agent")["task_id"].apply(set).to_dict()
+
     agents = sorted(mutated_df["agent"].dropna().unique().tolist())
 
     result: dict[str, Any] = {
@@ -97,25 +110,48 @@ def analyze_frames(
         "baseline_accuracy": {k: float(v) for k, v in baseline_acc.items()},
         "agents": {},
         "expert_worst_case": expert_worst_case,
+        "filters": {
+            "exclude_stress": exclude_stress,
+            "solvable_only": solvable_only,
+        },
     }
 
     for agent in agents:
-        base = baseline_acc.get(agent)
-        if base is None:
+        base_overall = baseline_acc.get(agent)
+        if base_overall is None:
             continue
 
-        adf = mutated_df[mutated_df["agent"] == agent]
+        adf_all = mutated_df[mutated_df["agent"] == agent]
+
+        # 1) Исключаем стресс expected_equivalence=False
+        if exclude_stress:
+            stress_mask = ~adf_all["expected_equivalence"].astype(bool)
+            stress_rows = adf_all[stress_mask]
+            adf = adf_all[~stress_mask]
+        else:
+            stress_rows = adf_all.iloc[0:0]
+            adf = adf_all
+
+        # 2) Оставляем только решаемые задачи
+        solvable = solvable_by_agent.get(agent, set())
+        if solvable_only and solvable and "task_id" in adf.columns:
+            unsolvable_rows = adf[~adf["task_id"].isin(solvable)]
+            adf = adf[adf["task_id"].isin(solvable)]
+            # на решаемых задачах baseline = 1.0 по определению
+            base = 1.0
+        else:
+            unsolvable_rows = adf.iloc[0:0]
+            base = float(base_overall)
+
         combos: list[dict[str, Any]] = []
-
-        for (mutation_type, intensity), group in adf.groupby(
-            ["mutation_type", "intensity"], dropna=False
-        ):
-            vals = group["correct"].astype(bool).tolist()
-            acc = float(np.mean(vals)) if vals else 0.0
-            ci_low, ci_high = bootstrap_ci([1.0 if v else 0.0 for v in vals])
-
-            combos.append(
-                {
+        if not adf.empty:
+            for (mutation_type, intensity), group in adf.groupby(
+                ["mutation_type", "intensity"], dropna=False
+            ):
+                vals = group["correct"].astype(bool).tolist()
+                acc = float(np.mean(vals)) if vals else 0.0
+                ci_low, ci_high = bootstrap_ci([1.0 if v else 0.0 for v in vals])
+                combos.append({
                     "mutation_type": str(mutation_type),
                     "intensity": str(intensity),
                     "n": int(len(vals)),
@@ -124,12 +160,30 @@ def analyze_frames(
                     "ci_low": ci_low,
                     "ci_high": ci_high,
                     "avg_steps": float(group["steps"].mean()),
-                    "avg_cost": float(group["cost"].mean()),
+                    "avg_cost_usd": float(group["cost_usd"].mean()),
                     "avg_latency_ms": float(group["latency_ms"].mean()),
-                }
-            )
+                })
 
+        # Если после фильтров комбинаций нет — не падаем, сохраняем пустой профиль
         if not combos:
+            result["agents"][agent] = {
+                "baseline_accuracy": float(base),
+                "baseline_accuracy_overall": float(base_overall),
+                "weighted_delta": 0.0,
+                "robustness_score": None,
+                "worst_case": None,
+                "coverage": 0.0,
+                "coverage_max_possible": 18 / 21 if exclude_stress else 1.0,
+                "type_summary": {},
+                "combos": [],
+                "excluded": {
+                    "stress_expected_false": int(len(stress_rows)),
+                    "stress_mutation_ids": sorted(set(stress_rows["mutation_id"].astype(str))) if "mutation_id" in stress_rows.columns else [],
+                    "unsolvable": int(len(unsolvable_rows)),
+                    "unsolvable_task_ids": sorted(set(unsolvable_rows["task_id"].astype(str))) if "task_id" in unsolvable_rows.columns else [],
+                    "counts_by_type": stress_rows["mutation_type"].value_counts().to_dict() if len(stress_rows) else {},
+                },
+            }
             continue
 
         weights = type_weights or {}
@@ -156,12 +210,21 @@ def analyze_frames(
 
         result["agents"][agent] = {
             "baseline_accuracy": float(base),
+            "baseline_accuracy_overall": float(base_overall),
             "weighted_delta": float(weighted_delta),
             "robustness_score": robustness,
             "worst_case": worst,
             "coverage": float(coverage),
+            "coverage_max_possible": 18 / 21 if exclude_stress else 1.0,
             "type_summary": type_summary,
             "combos": sorted(combos, key=lambda c: (c["mutation_type"], c["intensity"])),
+            "excluded": {
+                "stress_expected_false": int(len(stress_rows)),
+                "stress_mutation_ids": sorted(set(stress_rows["mutation_id"].astype(str))) if "mutation_id" in stress_rows.columns else [],
+                "unsolvable": int(len(unsolvable_rows)),
+                "unsolvable_task_ids": sorted(set(unsolvable_rows["task_id"].astype(str))) if "task_id" in unsolvable_rows.columns else [],
+                "counts_by_type": stress_rows["mutation_type"].value_counts().to_dict() if len(stress_rows) else {},
+            },
         }
 
     if target_agent not in result["agents"]:
