@@ -13,8 +13,8 @@ class MutationRecord(BaseModel):
     task_id: str = Field(..., description="ID исходной задачи")
     mutation_type: str = Field(
         ...,
-        description="Тип мутации: paraphrase, typo, mixed_lang, redundancy, "
-                    "missing_condition, contradiction, reorder",
+        description="Тип мутации: paraphrase, typo, mixed_languege, redundancy, "
+                    "missing_condition, contradiction, order_change",
     )
     intensity: str = Field(
         ...,
