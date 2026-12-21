@@ -63,6 +63,9 @@ def main() -> None:
             "weighted_delta (взвешенное падение)": agent_data["weighted_delta"],
             "robustness_score (оценка устойчивости)": agent_data["robustness_score"],
             "coverage (покрытие)": agent_data["coverage"],
+            "excluded (исключённые)": agent_data.get("excluded", {}),
+            "baseline_accuracy_overall (база по всем задачам)": agent_data.get("baseline_accuracy_overall"),
+            "coverage_max_possible (макс. покрытие)": agent_data.get("coverage_max_possible"),
             "worst_case (худший случай)": {
                 "mutation_type (тип мутации)": agent_data["worst_case"]["mutation_type"],
                 "intensity (интенсивность)": agent_data["worst_case"]["intensity"],
@@ -83,7 +86,7 @@ def main() -> None:
                     "ci_low (ДИ низ)": c["ci_low"],
                     "ci_high (ДИ верх)": c["ci_high"],
                     "avg_steps (шагов)": c["avg_steps"],
-                    "avg_cost_usd (стоимость)": c["avg_cost_usd"],
+                    "avg_cost (стоимость)": c["avg_cost"],
                     "avg_latency_ms (задержка)": c["avg_latency_ms"],
                 } for c in agent_data["combos"]
             ]
