@@ -13,7 +13,7 @@
       0.909
     ],
     "avg_steps (среднее шагов)": 4.36,
-    "avg_cost (средняя стоимость)": 0.0
+    "avg_cost_usd (средняя стоимость)": 0.0004
   },
   "top_mutation_types (топ типов мутаций)": [
     {
@@ -24,7 +24,7 @@
     },
     {
       "mutation_type (тип мутации)": "mixed_language",
-      "mutation_type_ru (тип по-русски)": "mixed_language",
+      "mutation_type_ru (тип по-русски)": "смешанный язык",
       "mean_delta (среднее падение)": 0.051,
       "n_combos (количество комбинаций)": 3
     },
