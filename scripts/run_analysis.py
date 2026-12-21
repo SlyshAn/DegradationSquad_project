@@ -86,7 +86,7 @@ def main() -> None:
                     "ci_low (ДИ низ)": c["ci_low"],
                     "ci_high (ДИ верх)": c["ci_high"],
                     "avg_steps (шагов)": c["avg_steps"],
-                    "avg_cost (стоимость)": c["avg_cost"],
+                    "avg_cost_usd (стоимость)": c["avg_cost_usd"],
                     "avg_latency_ms (задержка)": c["avg_latency_ms"],
                 } for c in agent_data["combos"]
             ]
