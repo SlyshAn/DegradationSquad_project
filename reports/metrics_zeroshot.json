@@ -121,8 +121,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 0.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 2.2e-05,
-          "avg_latency_ms (задержка)": 917.0
+          "avg_cost_usd (стоимость)": 113.0,
+          "avg_latency_ms (задержка)": 777.0
         },
         {
           "mutation_type (тип)": "missing_condition",
@@ -133,8 +133,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.8333333333333333e-05,
-          "avg_latency_ms (задержка)": 417.6666666666667
+          "avg_cost_usd (стоимость)": 91.0,
+          "avg_latency_ms (задержка)": 900.0
         },
         {
           "mutation_type (тип)": "missing_condition",
@@ -145,8 +145,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.6e-05,
-          "avg_latency_ms (задержка)": 177.0
+          "avg_cost_usd (стоимость)": 82.0,
+          "avg_latency_ms (задержка)": 415.0
         },
         {
           "mutation_type (тип)": "mixed_language",
@@ -157,8 +157,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 0.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.7333333333333336e-05,
-          "avg_latency_ms (задержка)": 223.66666666666666
+          "avg_cost_usd (стоимость)": 87.0,
+          "avg_latency_ms (задержка)": 823.6666666666666
         },
         {
           "mutation_type (тип)": "mixed_language",
@@ -169,8 +169,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.8e-05,
-          "avg_latency_ms (задержка)": 377.6666666666667
+          "avg_cost_usd (стоимость)": 89.66666666666667,
+          "avg_latency_ms (задержка)": 285.3333333333333
         },
         {
           "mutation_type (тип)": "mixed_language",
@@ -181,8 +181,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.7666666666666668e-05,
-          "avg_latency_ms (задержка)": 237.0
+          "avg_cost_usd (стоимость)": 88.0,
+          "avg_latency_ms (задержка)": 224.66666666666666
         },
         {
           "mutation_type (тип)": "order_change",
@@ -193,8 +193,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.6e-05,
-          "avg_latency_ms (задержка)": 178.0
+          "avg_cost_usd (стоимость)": 82.0,
+          "avg_latency_ms (задержка)": 179.0
         },
         {
           "mutation_type (тип)": "order_change",
@@ -205,8 +205,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.6e-05,
-          "avg_latency_ms (задержка)": 603.0
+          "avg_cost_usd (стоимость)": 82.0,
+          "avg_latency_ms (задержка)": 206.0
         },
         {
           "mutation_type (тип)": "order_change",
@@ -217,8 +217,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.6e-05,
-          "avg_latency_ms (задержка)": 165.0
+          "avg_cost_usd (стоимость)": 82.0,
+          "avg_latency_ms (задержка)": 210.0
         },
         {
           "mutation_type (тип)": "paraphrase",
@@ -229,8 +229,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.8e-05,
-          "avg_latency_ms (задержка)": 237.0
+          "avg_cost_usd (стоимость)": 88.5,
+          "avg_latency_ms (задержка)": 384.5
         },
         {
           "mutation_type (тип)": "paraphrase",
@@ -241,8 +241,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.9999999999999998e-05,
-          "avg_latency_ms (задержка)": 1064.0
+          "avg_cost_usd (стоимость)": 98.5,
+          "avg_latency_ms (задержка)": 476.0
         },
         {
           "mutation_type (тип)": "paraphrase",
@@ -253,8 +253,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.75e-05,
-          "avg_latency_ms (задержка)": 240.0
+          "avg_cost_usd (стоимость)": 88.0,
+          "avg_latency_ms (задержка)": 283.5
         },
         {
           "mutation_type (тип)": "redundancy",
@@ -265,8 +265,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.8e-05,
-          "avg_latency_ms (задержка)": 238.0
+          "avg_cost_usd (стоимость)": 90.66666666666667,
+          "avg_latency_ms (задержка)": 251.66666666666666
         },
         {
           "mutation_type (тип)": "redundancy",
@@ -277,8 +277,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 2.0333333333333334e-05,
-          "avg_latency_ms (задержка)": 238.33333333333334
+          "avg_cost_usd (стоимость)": 100.0,
+          "avg_latency_ms (задержка)": 351.6666666666667
         },
         {
           "mutation_type (тип)": "redundancy",
@@ -289,8 +289,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.9e-05,
-          "avg_latency_ms (задержка)": 224.0
+          "avg_cost_usd (стоимость)": 95.33333333333333,
+          "avg_latency_ms (задержка)": 654.3333333333334
         },
         {
           "mutation_type (тип)": "typo",
@@ -301,8 +301,8 @@
           "ci_low (ДИ низ)": 1.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.7333333333333336e-05,
-          "avg_latency_ms (задержка)": 255.33333333333334
+          "avg_cost_usd (стоимость)": 87.33333333333333,
+          "avg_latency_ms (задержка)": 302.0
         },
         {
           "mutation_type (тип)": "typo",
@@ -313,8 +313,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.7333333333333336e-05,
-          "avg_latency_ms (задержка)": 231.0
+          "avg_cost_usd (стоимость)": 87.33333333333333,
+          "avg_latency_ms (задержка)": 1029.0
         },
         {
           "mutation_type (тип)": "typo",
@@ -325,8 +325,8 @@
           "ci_low (ДИ низ)": 0.0,
           "ci_high (ДИ верх)": 1.0,
           "avg_steps (шагов)": 2.0,
-          "avg_cost_usd (стоимость)": 1.7333333333333336e-05,
-          "avg_latency_ms (задержка)": 252.33333333333334
+          "avg_cost_usd (стоимость)": 87.0,
+          "avg_latency_ms (задержка)": 311.3333333333333
         }
       ]
     }
