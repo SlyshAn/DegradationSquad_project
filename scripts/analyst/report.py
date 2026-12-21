@@ -59,11 +59,30 @@ def render_markdown(result: dict[str, Any]) -> str:
                 delta=_fmt(combo["delta"]),
                 ci=ci,
                 steps=_fmt(combo["avg_steps"], 2),
-                cost=_fmt(combo["avg_cost_usd"], 6),
+                cost=_fmt(combo["avg_cost"], 6),
             )
         )
 
-        
+        excluded = agent.get("excluded") or {}
+    lines += [
+        "",
+        "## Исключённые мутации",
+        "",
+        f"- **Стресс-мутации:** {excluded.get('stress_expected_false', 0)}",
+        f"- **Нерешённые задачи:** {excluded.get('unsolvable', 0)}",
+        "",
+    ]
+    counts = excluded.get("counts_by_type") or {}
+    if counts:
+        lines.append("| Тип мутации | Кол-во исключённых |")
+        lines.append("|---|---:|")
+        for k, v in sorted(counts.items()):
+            lines.append(f"| {k} ({label_mutation_type(k)}) | {v} |")
+        lines.append("")
+    lines.append(
+        "Мутации с намеренным смыслоискажающим стрессом исключены; "
+    )
+    lines.append("")    
 
     lines += [
         "", "## Пояснения:",
