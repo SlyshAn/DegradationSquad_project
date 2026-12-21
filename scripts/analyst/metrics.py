@@ -124,7 +124,7 @@ def analyze_frames(
                     "ci_low": ci_low,
                     "ci_high": ci_high,
                     "avg_steps": float(group["steps"].mean()),
-                    "avg_cost_usd": float(group["cost_usd"].mean()),
+                    "avg_cost": float(group["cost"].mean()),
                     "avg_latency_ms": float(group["latency_ms"].mean()),
                 }
             )
@@ -230,7 +230,7 @@ def build_feedback(
                 round(wc["ci_high"], 3),
             ],
             "avg_steps (среднее шагов)": round(wc["avg_steps"], 2),
-            "avg_cost_usd (средняя стоимость)": round(wc["avg_cost_usd"], 4),
+            "avg_cost (средняя стоимость)": round(wc["avg_cost"], 4),
         },
         "top_mutation_types (топ типов мутаций)": [
             {
