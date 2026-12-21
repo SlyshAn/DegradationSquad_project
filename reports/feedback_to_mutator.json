@@ -1,39 +1,109 @@
 {
-  "target_agent (целевой агент)": "langgraph",
+  "target_agent (целевой агент)": "zero_shot",
   "worst_case (худший случай)": {
-    "mutation_type (тип мутации)": "contradiction",
-    "mutation_type (тип)": "противоречие",
-    "intensity (интенсивность)": "низкая",
-    "n (количество тестов)": 15,
-    "accuracy (точность)": 0.6,
-    "delta (падение)": 0.1,
+    "mutation_type (тип мутации)": "missing_condition",
+    "mutation_type_ru (тип по-русски)": "пропуск условия",
+    "intensity (интенсивность)": "easy",
+    "intensity_ru (интенсивность по-русски)": "низкая",
+    "n (количество тестов)": 1,
+    "accuracy (точность)": 0.0,
+    "delta (падение)": 1.0,
     "ci (доверительный интервал)": [
-      0.333,
-      0.867
+      0.0,
+      0.0
     ],
-    "avg_steps (среднее шагов)": 4.4,
-    "avg_cost_usd (средняя стоимость)": 0.0006
+    "avg_steps (среднее шагов)": 2.0,
+    "avg_cost (средняя стоимость)": 0.0
   },
   "top_mutation_types (топ типов мутаций)": [
     {
-      "mutation_type (тип мутации)": "contradiction",
-      "mutation_type (тип)": "противоречие",
-      "delta (падение)": 0.033,
-      "n_combos (количество комбинаций)": 3
-    },
-    {
-      "mutation_type (тип мутации)": "paraphrase",
-      "mutation_type (тип)": "перефраз",
-      "delta (падение)": -0.016,
-      "n_combos (количество комбинаций)": 3
-    },
-    {
       "mutation_type (тип мутации)": "mixed_language",
-      "mutation_type (тип)": "mixed_language",
-      "delta (падение)": -0.122,
+      "mutation_type_ru (тип по-русски)": "mixed_language",
+      "mean_delta (среднее падение)": 0.667,
+      "n_combos (количество комбинаций)": 3
+    },
+    {
+      "mutation_type (тип мутации)": "missing_condition",
+      "mutation_type_ru (тип по-русски)": "пропуск условия",
+      "mean_delta (среднее падение)": 0.444,
+      "n_combos (количество комбинаций)": 3
+    },
+    {
+      "mutation_type (тип мутации)": "typo",
+      "mutation_type_ru (тип по-русски)": "опечатки",
+      "mean_delta (среднее падение)": 0.222,
       "n_combos (количество комбинаций)": 3
     }
   ],
-  "action (рекомендация)": "Увеличить число мутаций этих типов и проверить интенсивности с максимальным падением. ",
-  "adaptive_jsonl_rows": 20
+  "excluded (исключённые)": {
+    "stress_expected_false": 45,
+    "stress_mutation_ids": [
+      "m_hp_000_contradiction_easy_01_zs",
+      "m_hp_000_contradiction_hard_01_zs",
+      "m_hp_000_contradiction_medium_01_zs",
+      "m_hp_001_contradiction_easy_01_zs",
+      "m_hp_001_contradiction_hard_01_zs",
+      "m_hp_001_contradiction_medium_01_zs",
+      "m_hp_002_contradiction_easy_01_zs",
+      "m_hp_002_contradiction_hard_01_zs",
+      "m_hp_002_contradiction_medium_01_zs",
+      "m_hp_003_contradiction_easy_01_zs",
+      "m_hp_003_contradiction_hard_01_zs",
+      "m_hp_003_contradiction_medium_01_zs",
+      "m_hp_004_contradiction_easy_01_zs",
+      "m_hp_004_contradiction_hard_01_zs",
+      "m_hp_004_contradiction_medium_01_zs",
+      "m_hp_005_contradiction_easy_01_zs",
+      "m_hp_005_contradiction_hard_01_zs",
+      "m_hp_005_contradiction_medium_01_zs",
+      "m_hp_006_contradiction_easy_01_zs",
+      "m_hp_006_contradiction_hard_01_zs",
+      "m_hp_006_contradiction_medium_01_zs",
+      "m_hp_007_contradiction_easy_01_zs",
+      "m_hp_007_contradiction_hard_01_zs",
+      "m_hp_007_contradiction_medium_01_zs",
+      "m_hp_008_contradiction_easy_01_zs",
+      "m_hp_008_contradiction_hard_01_zs",
+      "m_hp_008_contradiction_medium_01_zs",
+      "m_hp_009_contradiction_easy_01_zs",
+      "m_hp_009_contradiction_hard_01_zs",
+      "m_hp_009_contradiction_medium_01_zs",
+      "m_hp_010_contradiction_easy_01_zs",
+      "m_hp_010_contradiction_hard_01_zs",
+      "m_hp_010_contradiction_medium_01_zs",
+      "m_hp_011_contradiction_easy_01_zs",
+      "m_hp_011_contradiction_hard_01_zs",
+      "m_hp_011_contradiction_medium_01_zs",
+      "m_hp_012_contradiction_easy_01_zs",
+      "m_hp_012_contradiction_hard_01_zs",
+      "m_hp_012_contradiction_medium_01_zs",
+      "m_hp_013_contradiction_easy_01_zs",
+      "m_hp_013_contradiction_hard_01_zs",
+      "m_hp_013_contradiction_medium_01_zs",
+      "m_hp_014_contradiction_easy_01_zs",
+      "m_hp_014_contradiction_hard_01_zs",
+      "m_hp_014_contradiction_medium_01_zs"
+    ],
+    "unsolvable": 161,
+    "unsolvable_task_ids": [
+      "hp_001",
+      "hp_002",
+      "hp_003",
+      "hp_004",
+      "hp_005",
+      "hp_006",
+      "hp_007",
+      "hp_008",
+      "hp_010",
+      "hp_011",
+      "hp_012",
+      "hp_013"
+    ],
+    "counts_by_type": {
+      "contradiction": 45
+    }
+  },
+  "action (рекомендация)": "Увеличить число мутаций этих типов и проверить интенсивности ",
+  "adaptive_jsonl_rows": 20,
+  "adaptive_skipped_stress": 0
 }
