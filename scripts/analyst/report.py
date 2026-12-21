@@ -80,7 +80,7 @@ def render_markdown(result: dict[str, Any]) -> str:
             lines.append(f"| {k} ({label_mutation_type(k)}) | {v} |")
         lines.append("")
     lines.append(
-        "Мутации с намеренным смыслоискажающим стрессом исключены; "
+        "Мутации с намеренным смыслоискажающим стрессом исключены"
     )
     lines.append("")    
 
